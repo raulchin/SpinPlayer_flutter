@@ -1,0 +1,53 @@
+name: dj_dev_spinplayer
+description: Reproductor local de musica para DJs con analisis BPM y arquitectura limpia.
+publish_to: "none"
+
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  audio_service: ^0.18.15
+  audio_waveforms: ^1.1.1
+  collection: ^1.18.0
+  file_picker: ^8.1.7
+  flutter_riverpod: ^2.5.1
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  just_audio: ^0.9.42
+  on_audio_query: ^2.9.0
+  path: ^1.9.1
+  path_provider: ^2.1.5
+  permission_handler: ^11.3.1
+  reorderables: ^0.6.0
+  riverpod_annotation: ^2.3.5
+  share_plus: ^10.1.4
+  shared_preferences: ^2.3.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  build_runner: ^2.4.13
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.2
+  isar_generator: ^3.1.0+1
+  riverpod_generator: ^2.4.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icons/app_icon.png
+  adaptive_icon_background: "#080712"
+  adaptive_icon_foreground: assets/icons/app_icon.png
