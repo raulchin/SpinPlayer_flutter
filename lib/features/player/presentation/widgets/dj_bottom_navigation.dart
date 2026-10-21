@@ -9,6 +9,7 @@ class DjBottomNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     const items = [
       _NavItem(Icons.home_outlined, 'Inicio'),
       _NavItem(Icons.library_music_outlined, 'Playlists'),
@@ -16,23 +17,35 @@ class DjBottomNavigation extends StatelessWidget {
       _NavItem(Icons.settings_outlined, 'Ajustes'),
     ];
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.92),
-        border: Border(
-            top: BorderSide(color: Colors.white.withValues(alpha: 0.04))),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          for (var i = 0; i < items.length; i++)
-            _NavButton(
-              item: items[i],
-              selected: i == selectedIndex,
-              onTap: () => onSelected(i),
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 6, 18, 8),
+        decoration: BoxDecoration(
+          color: dark
+              ? Colors.black.withValues(alpha: 0.92)
+              : Colors.white.withValues(alpha: 0.96),
+          border: Border(
+            top: BorderSide(
+              color: dark
+                  ? Colors.white.withValues(alpha: 0.04)
+                  : Colors.black.withValues(alpha: 0.08),
             ),
-        ],
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Expanded(
+                child: _NavButton(
+                  item: items[i],
+                  selected: i == selectedIndex,
+                  onTap: () => onSelected(i),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -55,9 +68,12 @@ class _NavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final color = selected
         ? const Color(0xFFFF1124)
-        : Colors.white.withValues(alpha: 0.62);
+        : dark
+            ? Colors.white.withValues(alpha: 0.62)
+            : Colors.black.withValues(alpha: 0.62);
 
     return InkWell(
       onTap: onTap,
@@ -70,6 +86,8 @@ class _NavButton extends StatelessWidget {
             Icon(item.icon, color: color, size: 27),
             const SizedBox(height: 3),
             Text(item.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: color,
                     fontSize: 12,

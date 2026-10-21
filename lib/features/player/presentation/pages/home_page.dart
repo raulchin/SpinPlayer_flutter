@@ -11,12 +11,23 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF020203), Color(0xFF071012), Color(0xFF020203)],
+          colors: dark
+              ? const [
+                  Color(0xFF020203),
+                  Color(0xFF071012),
+                  Color(0xFF020203),
+                ]
+              : const [
+                  Color(0xFFF8F9FA),
+                  Color(0xFFE9EEF0),
+                  Color(0xFFF8F9FA),
+                ],
         ),
       ),
       child: SafeArea(
@@ -107,16 +118,17 @@ class _QuickActions extends StatelessWidget {
 
     return LayoutBuilder(builder: (context, constraints) {
       final compact = constraints.maxWidth < 680;
+      final extraNarrow = constraints.maxWidth < 280;
 
       return GridView.builder(
         itemCount: actions.length,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: compact ? 2 : 4,
+          crossAxisCount: extraNarrow ? 1 : (compact ? 2 : 4),
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          childAspectRatio: compact ? 2.45 : 2.12,
+          mainAxisExtent: compact ? 64 : 82,
         ),
         itemBuilder: (context, index) {
           final action = actions[index];
@@ -142,8 +154,10 @@ class _QuickActions extends StatelessWidget {
                         Text(action.$2,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style:
-                                const TextStyle(fontWeight: FontWeight.w800)),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                            )),
                         const SizedBox(height: 4),
                         Text(action.$3,
                             maxLines: 1,
@@ -240,7 +254,10 @@ class _TrackCard extends StatelessWidget {
                     Text(track.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.w900)),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                        )),
                     const SizedBox(height: 4),
                     Text(track.subtitle,
                         maxLines: 1,
@@ -250,7 +267,8 @@ class _TrackCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.more_vert_rounded, size: 22),
+              const Icon(Icons.more_vert_rounded,
+                  size: 22, color: Colors.white),
             ],
           ),
         ],

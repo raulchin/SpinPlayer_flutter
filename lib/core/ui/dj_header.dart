@@ -5,8 +5,11 @@ class DjHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final radioLandscape = size.width >= 900 && size.height <= 720;
+
     return SizedBox(
-      height: 118,
+      height: radioLandscape ? 78 : 118,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -24,7 +27,7 @@ class DjHeader extends StatelessWidget {
           Center(
             child: Image.asset(
               'assets/images/logo_dj_dev.png',
-              width: 230,
+              width: radioLandscape ? 160 : 230,
               fit: BoxFit.contain,
             ),
           ),

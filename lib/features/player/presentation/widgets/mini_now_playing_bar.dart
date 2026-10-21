@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/ui/marquee_text.dart';
+import '../../../library/presentation/widgets/audio_artwork.dart';
 import '../../../playlists/domain/entities/user_playlist.dart';
 import '../pages/player_page.dart';
 import '../providers/audio_player_provider.dart';
@@ -11,8 +12,18 @@ class MiniNowPlayingBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final playback = ref.watch(audioPlaybackProvider);
-    final track = playback.currentTrack;
+    final state = ref.watch(
+      audioPlaybackProvider.select(
+        (playback) => (
+          track: playback.currentTrack,
+          playing: playback.playing,
+          hasPrevious: playback.hasPrevious,
+          hasNext: playback.hasNext,
+        ),
+      ),
+    );
+    final playback = ref.read(audioPlaybackProvider);
+    final track = state.track;
     if (track == null) return const SizedBox.shrink();
 
     return SafeArea(
@@ -40,8 +51,8 @@ class MiniNowPlayingBar extends ConsumerWidget {
             );
           },
           child: Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            constraints: const BoxConstraints(minHeight: 60),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               gradient: const LinearGradient(
@@ -64,15 +75,13 @@ class MiniNowPlayingBar extends ConsumerWidget {
                     width: 40,
                     height: 40,
                     color: const Color(0xFF15171A),
-                    child: Image.asset(
-                      'assets/images/logo_dj_dev.png',
-                      fit: BoxFit.cover,
-                    ),
+                    child: AudioArtwork(track: track),
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -101,15 +110,14 @@ class MiniNowPlayingBar extends ConsumerWidget {
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  onPressed:
-                      playback.hasPrevious ? playback.playPrevious : null,
+                  onPressed: state.hasPrevious ? playback.playPrevious : null,
                   icon: const Icon(Icons.skip_previous_rounded, size: 22),
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
                   onPressed: playback.togglePlayPause,
                   icon: Icon(
-                    playback.playing
+                    state.playing
                         ? Icons.pause_rounded
                         : Icons.play_arrow_rounded,
                     size: 26,
@@ -117,11 +125,9 @@ class MiniNowPlayingBar extends ConsumerWidget {
                 ),
                 IconButton(
                   visualDensity: VisualDensity.compact,
-                  onPressed: playback.hasNext ? playback.playNext : null,
+                  onPressed: state.hasNext ? playback.playNext : null,
                   icon: const Icon(Icons.skip_next_rounded, size: 22),
                 ),
-                const Icon(Icons.queue_music_rounded,
-                    color: Color(0xFFFF1124), size: 20),
               ],
             ),
           ),

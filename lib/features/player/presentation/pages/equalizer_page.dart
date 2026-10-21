@@ -13,8 +13,20 @@ class EqualizerPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final playback = ref.watch(audioPlaybackProvider);
-    final settings = playback.equalizerSettings;
+    final settings = ref.watch(
+      audioPlaybackProvider.select((playback) {
+        final settings = playback.equalizerSettings;
+        return (
+          enabled: settings.enabled,
+          bass: settings.bass,
+          mid: settings.mid,
+          treble: settings.treble,
+          balance: settings.balance,
+          profile: settings.profile,
+        );
+      }),
+    );
+    final playback = ref.read(audioPlaybackProvider);
 
     return Scaffold(
       backgroundColor: const Color(0xFF070909),
@@ -39,83 +51,111 @@ class EqualizerPage extends ConsumerWidget {
           ),
         ),
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-            children: [
-              Row(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = constraints.maxWidth >= 900;
+              final equalizerPanel = Column(
                 children: [
-                  Expanded(
-                    child: _ProfileSelector(
-                      value: settings.profile,
-                      onChanged: playback.setEqualizerProfile,
+                  Container(
+                    height: wide ? 270 : 300,
+                    padding: const EdgeInsets.fromLTRB(6, 16, 6, 8),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF202424),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08)),
+                    ),
+                    child: Row(
+                      children: [
+                        _EqSlider(
+                          label: 'Graves',
+                          frequency: '60Hz',
+                          value: settings.bass,
+                          onChanged: (value) =>
+                              playback.setEqualizerLevels(bass: value),
+                        ),
+                        _EqSlider(
+                          label: 'Medios',
+                          frequency: '910Hz',
+                          value: settings.mid,
+                          onChanged: (value) =>
+                              playback.setEqualizerLevels(mid: value),
+                        ),
+                        _EqSlider(
+                          label: 'Agudos',
+                          frequency: '14KHz',
+                          value: settings.treble,
+                          onChanged: (value) =>
+                              playback.setEqualizerLevels(treble: value),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  _PresetSaveButton(enabled: settings.enabled),
+                  const SizedBox(height: 12),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: _ResetButton(
+                      label: 'Reset equalizador',
+                      onPressed: () => playback.setEqualizerProfile(
+                        EqualizerProfile.normal,
+                      ),
+                    ),
+                  ),
                 ],
-              ),
-              const SizedBox(height: 22),
-              Container(
-                height: 300,
-                padding: const EdgeInsets.fromLTRB(6, 16, 6, 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF202424),
-                  borderRadius: BorderRadius.circular(22),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: 0.08)),
-                ),
-                child: Row(
-                  children: [
-                    _EqSlider(
-                      label: 'Graves',
-                      frequency: '60Hz',
-                      value: settings.bass,
-                      onChanged: (value) =>
-                          playback.setEqualizerLevels(bass: value),
-                    ),
-                    _EqSlider(
-                      label: 'Medios',
-                      frequency: '910Hz',
-                      value: settings.mid,
-                      onChanged: (value) =>
-                          playback.setEqualizerLevels(mid: value),
-                    ),
-                    _EqSlider(
-                      label: 'Agudos',
-                      frequency: '14KHz',
-                      value: settings.treble,
-                      onChanged: (value) =>
-                          playback.setEqualizerLevels(treble: value),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: Alignment.centerRight,
-                child: _ResetButton(
-                  label: 'Reset equalizador',
-                  onPressed: () => playback.setEqualizerProfile(
-                    EqualizerProfile.normal,
+              );
+              final balancePanel = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _BalanceControl(
+                    value: settings.balance,
+                    onChanged: playback.setBalance,
+                    onReset: () => playback.setBalance(0),
                   ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _BalanceControl(
-                value: settings.balance,
-                onChanged: playback.setBalance,
-                onReset: () => playback.setBalance(0),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                'Graves, medios, agudos y perfiles aplican al ecualizador Android del reproductor. El balance L/R queda como control visual porque just_audio no expone paneo estéreo nativo.',
-                style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.54),
-                  fontSize: 11,
-                  height: 1.3,
-                ),
-              ),
-            ],
+                  const SizedBox(height: 18),
+                  Text(
+                    'Graves, medios, agudos y perfiles aplican al ecualizador Android del reproductor. El balance L/R queda como control visual porque just_audio no expone paneo estéreo nativo.',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.54),
+                      fontSize: 11,
+                      height: 1.3,
+                    ),
+                  ),
+                ],
+              );
+
+              return ListView(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _ProfileSelector(
+                          value: settings.profile,
+                          onChanged: playback.setEqualizerProfile,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _PresetSaveButton(enabled: settings.enabled),
+                    ],
+                  ),
+                  const SizedBox(height: 22),
+                  if (wide)
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: equalizerPanel),
+                        const SizedBox(width: 24),
+                        Expanded(child: balancePanel),
+                      ],
+                    )
+                  else ...[
+                    equalizerPanel,
+                    const SizedBox(height: 24),
+                    balancePanel,
+                  ],
+                ],
+              );
+            },
           ),
         ),
       ),

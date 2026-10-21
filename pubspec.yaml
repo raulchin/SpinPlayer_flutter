@@ -2,7 +2,7 @@ name: dj_dev_spinplayer
 description: Reproductor local de musica para DJs con analisis BPM y arquitectura limpia.
 publish_to: "none"
 
-version: 0.1.0+1
+version: 0.5.1+6
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -48,6 +48,6 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: assets/icons/app_icon.png
+  image_path: IconoSpinPlayer.png
   adaptive_icon_background: "#080712"
-  adaptive_icon_foreground: assets/icons/app_icon.png
+  adaptive_icon_foreground: IconoSpinPlayer.png

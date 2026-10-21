@@ -4,11 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/ui/dj_header.dart';
 import '../../../../core/ui/track_art.dart';
 import '../../../../core/share/share_audio_track.dart';
+import '../../../library/presentation/providers/library_provider.dart';
 import '../../../playlists/domain/entities/local_audio_track.dart';
 import '../../../playlists/domain/entities/user_playlist.dart';
 import '../../../playlists/presentation/pages/playlists_page.dart';
 import '../providers/audio_player_provider.dart';
+import '../providers/driving_mode_provider.dart';
 import '../widgets/app_player_card.dart';
+import 'queue_page.dart';
 
 class PlayerPage extends ConsumerStatefulWidget {
   const PlayerPage({
@@ -42,16 +45,29 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final currentTrack =
-        ref.watch(audioPlaybackProvider).currentTrack ?? widget.track;
+    final currentTrack = ref.watch(
+          audioPlaybackProvider.select((playback) => playback.currentTrack),
+        ) ??
+        widget.track;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF020203), Color(0xFF080A0D), Color(0xFF020203)],
+            colors: dark
+                ? const [
+                    Color(0xFF020203),
+                    Color(0xFF080A0D),
+                    Color(0xFF020203),
+                  ]
+                : const [
+                    Color(0xFFF8F9FA),
+                    Color(0xFFE9EEF0),
+                    Color(0xFFF8F9FA),
+                  ],
           ),
         ),
         child: SafeArea(
@@ -62,26 +78,36 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 child: Stack(
                   children: [
                     const DjHeader(),
-                    Positioned(
-                      left: 18,
-                      top: 36,
-                      child: IconButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.arrow_back_rounded, size: 38),
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 18),
+                          child: IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon:
+                                const Icon(Icons.arrow_back_rounded, size: 38),
+                          ),
+                        ),
                       ),
                     ),
-                    Positioned(
-                      right: 24,
-                      top: 40,
-                      child: OutlinedButton.icon(
-                        onPressed: () => Navigator.of(context).pop(),
-                        icon: const Icon(Icons.list_rounded),
-                        label: const Text('Playlists'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Colors.white.withValues(alpha: 0.08),
-                          side: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.12)),
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 24),
+                          child: OutlinedButton.icon(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: const Icon(Icons.list_rounded),
+                            label: const Text('Playlists'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              backgroundColor:
+                                  Colors.white.withValues(alpha: 0.08),
+                              side: BorderSide(
+                                  color: Colors.white.withValues(alpha: 0.12)),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -92,7 +118,7 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                 padding: const EdgeInsets.fromLTRB(18, 16, 18, 38),
                 sliver: SliverList.list(
                   children: [
-                    const AppPlayerCard(compact: true),
+                    const AppPlayerCard(),
                     const SizedBox(height: 18),
                     _ActionStrip(
                       track: currentTrack,
@@ -107,13 +133,28 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
                     const SizedBox(height: 14),
                     //const _LyricsCard(),
                     const SizedBox(height: 18),
-                    Text('Siguiente en la cola',
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w900)),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text('Siguiente en la cola',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w900)),
+                        ),
+                        TextButton.icon(
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const QueuePage(),
+                            ),
+                          ),
+                          icon: const Icon(Icons.queue_music_rounded),
+                          label: const Text('Editar cola'),
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 12),
-                    _QueueTile(playlist: widget.playlist),
+                    const _QueueTile(),
                   ],
                 ),
               ),
@@ -125,18 +166,30 @@ class _PlayerPageState extends ConsumerState<PlayerPage> {
   }
 }
 
-class _ActionStrip extends StatelessWidget {
+class _ActionStrip extends ConsumerWidget {
   const _ActionStrip({required this.track, required this.onOpenPlaylists});
 
   final LocalAudioTrack track;
   final VoidCallback onOpenPlaylists;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final favorite = ref.watch(
+      libraryProvider
+          .select((state) => state.favoritePaths.contains(track.path)),
+    );
     final actions = [
-      _PlayerAction(Icons.favorite_border_rounded, 'Agregar a\nfavoritos'),
+      _PlayerAction(
+        favorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+        favorite ? 'Quitar de\nfavoritos' : 'Agregar a\nfavoritos',
+        onTap: () =>
+            ref.read(libraryProvider.notifier).toggleFavorite(track.path),
+      ),
       _PlayerAction(Icons.share_rounded, 'Compartir',
-          onTap: () => shareAudioTrack(track)),
+          onTap: () => shareAudioTrack(
+                track,
+                mode: ref.read(drivingModeProvider),
+              )),
       _PlayerAction(Icons.playlist_add_rounded, 'Ir a Playlists',
           onTap: onOpenPlaylists),
       _PlayerAction(Icons.download_rounded, 'Descargar'),
@@ -242,17 +295,29 @@ class _LyricsCard extends StatelessWidget {
   }
 }*/
 
-class _QueueTile extends StatelessWidget {
-  const _QueueTile({required this.playlist});
-
-  final UserPlaylist playlist;
+class _QueueTile extends ConsumerWidget {
+  const _QueueTile();
 
   @override
-  Widget build(BuildContext context) {
-    final next = playlist.tracks.length > 1 ? playlist.tracks[1] : null;
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(
+      audioPlaybackProvider.select(
+        (playback) => (
+          queueVersion: playback.queueVersion,
+          currentPath: playback.currentTrack?.path,
+        ),
+      ),
+    );
+    final playback = ref.read(audioPlaybackProvider);
+    final queue = playback.currentQueue;
+    final currentPath = playback.currentTrack?.path;
+    final currentIndex = queue.indexWhere((track) => track.path == currentPath);
+    final next = currentIndex >= 0 && currentIndex + 1 < queue.length
+        ? queue[currentIndex + 1]
+        : null;
 
     return Container(
-      height: 70,
+      constraints: const BoxConstraints(minHeight: 70),
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
@@ -268,6 +333,7 @@ class _QueueTile extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -279,7 +345,9 @@ class _QueueTile extends StatelessWidget {
                         .titleMedium
                         ?.copyWith(fontWeight: FontWeight.w900)),
                 const SizedBox(height: 6),
-                Text(next?.artist ?? playlist.name,
+                Text(next?.artist ?? 'Fin de la cola',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style:
                         TextStyle(color: Colors.white.withValues(alpha: 0.65))),
               ],

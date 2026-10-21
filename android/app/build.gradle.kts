@@ -8,7 +8,7 @@ plugins {
 import com.android.build.gradle.internal.api.BaseVariantOutputImpl
 
 android {
-    namespace = "com.djdev.SpinPlayer"
+    namespace = "com.djdev.spinplayer"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -22,7 +22,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.djdev.SpinPlayer"
+        applicationId = "com.djdev.spinplayer"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

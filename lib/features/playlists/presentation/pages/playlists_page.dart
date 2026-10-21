@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/ui/dj_header.dart';
+import '../../../../core/ui/spin_snack_bar.dart';
 import '../../../../core/ui/track_art.dart';
+import '../../../library/presentation/widgets/audio_artwork.dart';
 import '../../domain/entities/user_playlist.dart';
 import '../providers/playlists_provider.dart';
 import 'playlist_detail_page.dart';
@@ -15,13 +17,24 @@ class PlaylistsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final userPlaylists = ref.watch(playlistsProvider);
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF020203), Color(0xFF071012), Color(0xFF020203)],
+          colors: dark
+              ? const [
+                  Color(0xFF020203),
+                  Color(0xFF071012),
+                  Color(0xFF020203),
+                ]
+              : const [
+                  Color(0xFFF8F9FA),
+                  Color(0xFFE9EEF0),
+                  Color(0xFFF8F9FA),
+                ],
         ),
       ),
       child: SafeArea(
@@ -139,116 +152,116 @@ class _NewPlaylistDialogState extends State<_NewPlaylistDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 34),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 34, vertical: 24),
       backgroundColor: Colors.transparent,
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFFF1124), width: 1.2),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF181A1D), Color(0xFF08090B)],
+      child: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(24, 18, 24, 20),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFFF1124), width: 1.2),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF181A1D), Color(0xFF08090B)],
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFF1124).withValues(alpha: 0.24),
+                blurRadius: 24,
+              ),
+            ],
           ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFFF1124).withValues(alpha: 0.24),
-              blurRadius: 24,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: InkWell(
-                onTap: () => Navigator.of(context).pop(),
-                child: Icon(Icons.close_rounded,
-                    color: Colors.white.withValues(alpha: 0.62)),
-              ),
-            ),
-            Text(
-              'Nueva Playlist',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w900),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Ingresa el nombre de tu playlist',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: Colors.white.withValues(alpha: 0.54)),
-            ),
-            const SizedBox(height: 22),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Nombre',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Colors.white.withValues(alpha: 0.72))),
-            ),
-            const SizedBox(height: 6),
-            TextField(
-              controller: _controller,
-              autofocus: true,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                hintText: 'Escribe el nombre...',
-                hintStyle:
-                    TextStyle(color: Colors.white.withValues(alpha: 0.34)),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: Color(0xFFFF1124)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide:
-                      const BorderSide(color: Color(0xFFFF1124), width: 1.6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.topRight,
+                child: InkWell(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Icon(Icons.close_rounded,
+                      color: Colors.white.withValues(alpha: 0.62)),
                 ),
               ),
-            ),
-            const SizedBox(height: 22),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white,
-                      side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.08)),
-                      backgroundColor: Colors.white.withValues(alpha: 0.08),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                    ),
-                    child: const Text('Cancelar'),
+              Text(
+                'Nueva Playlist',
+                style: Theme.of(context)
+                    .textTheme
+                    .titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Ingresa el nombre de tu playlist',
+                style: Theme.of(context)
+                    .textTheme
+                    .bodySmall
+                    ?.copyWith(color: Colors.white.withValues(alpha: 0.54)),
+              ),
+              const SizedBox(height: 22),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text('Nombre',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Colors.white.withValues(alpha: 0.72))),
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _controller,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
+                decoration: InputDecoration(
+                  hintText: 'Escribe el nombre...',
+                  hintStyle:
+                      TextStyle(color: Colors.white.withValues(alpha: 0.34)),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: Color(0xFFFF1124)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFFF1124), width: 1.6),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: FilledButton(
-                    onPressed: _submit,
-                    style: FilledButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        side: BorderSide(
+                            color: Colors.white.withValues(alpha: 0.08)),
+                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: const Text('Cancelar'),
                     ),
-                    child: const Text('Crear'),
                   ),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: _submit,
+                      style: FilledButton.styleFrom(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                      child: const Text('Crear'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -333,7 +346,7 @@ class _PlaylistTile extends ConsumerWidget {
       },
       borderRadius: BorderRadius.circular(18),
       child: Container(
-        height: 74,
+        constraints: const BoxConstraints(minHeight: 80),
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
@@ -345,20 +358,27 @@ class _PlaylistTile extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            SizedBox(width: 62, height: 58, child: TrackArt(style: item.style)),
+            SizedBox(
+              width: 62,
+              height: 58,
+              child: item.asPlaylist.tracks.isEmpty
+                  ? TrackArt(style: item.style)
+                  : AudioArtwork(track: item.asPlaylist.tracks.first),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(item.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w900)),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                          )),
                   const SizedBox(height: 3),
                   Text(item.tags,
                       maxLines: 1,
@@ -367,6 +387,8 @@ class _PlaylistTile extends ConsumerWidget {
                           color: Colors.white.withValues(alpha: 0.64))),
                   const SizedBox(height: 3),
                   Text(item.countLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.white.withValues(alpha: 0.64))),
                 ],
@@ -382,16 +404,39 @@ class _PlaylistTile extends ConsumerWidget {
                     ?.copyWith(color: Colors.white.withValues(alpha: 0.66))),
             const SizedBox(width: 2),
             PopupMenuButton<_PlaylistAction>(
-              icon: const Icon(Icons.more_vert_rounded, size: 22),
+              icon: const Icon(Icons.more_vert_rounded,
+                  size: 22, color: Colors.white),
               color: const Color(0xFF181B1E),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14)),
               onSelected: (action) async {
+                if (action == _PlaylistAction.edit) {
+                  await _showEditPlaylistDialog(context, ref, item.asPlaylist);
+                  return;
+                }
                 if (action == _PlaylistAction.delete) {
                   await _confirmDelete(context, ref, item.asPlaylist);
                 }
               },
               itemBuilder: (context) => [
+                PopupMenuItem(
+                  value: _PlaylistAction.edit,
+                  enabled: item.asPlaylist.isPersisted,
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.edit_rounded,
+                        color: item.asPlaylist.isPersisted
+                            ? const Color(0xFFFF1124)
+                            : Colors.white38,
+                      ),
+                      const SizedBox(width: 12),
+                      Text(item.asPlaylist.isPersisted
+                          ? 'Editar'
+                          : 'Demo no editable'),
+                    ],
+                  ),
+                ),
                 PopupMenuItem(
                   value: _PlaylistAction.delete,
                   enabled: item.asPlaylist.isPersisted,
@@ -452,15 +497,117 @@ class _PlaylistTile extends ConsumerWidget {
     if (!context.mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Playlist "${playlist.name}" eliminada.'),
-        backgroundColor: const Color(0xFF171A1D),
-      ),
+      spinSnackBar(message: 'Playlist "${playlist.name}" eliminada.'),
+    );
+  }
+
+  Future<void> _showEditPlaylistDialog(
+      BuildContext context, WidgetRef ref, UserPlaylist playlist) async {
+    final result = await showDialog<_PlaylistEditResult>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: 0.72),
+      builder: (_) => _EditPlaylistDialog(playlist: playlist),
+    );
+
+    if (result == null || !context.mounted) return;
+
+    await ref.read(playlistsProvider.notifier).updatePlaylist(
+          playlist.id,
+          result.name,
+          result.description,
+        );
+    if (!context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      spinSnackBar(message: 'Playlist "${result.name}" actualizada.'),
     );
   }
 }
 
-enum _PlaylistAction { delete }
+enum _PlaylistAction { edit, delete }
+
+class _PlaylistEditResult {
+  const _PlaylistEditResult(this.name, this.description);
+
+  final String name;
+  final String description;
+}
+
+class _EditPlaylistDialog extends StatefulWidget {
+  const _EditPlaylistDialog({required this.playlist});
+
+  final UserPlaylist playlist;
+
+  @override
+  State<_EditPlaylistDialog> createState() => _EditPlaylistDialogState();
+}
+
+class _EditPlaylistDialogState extends State<_EditPlaylistDialog> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _descriptionController;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.playlist.name);
+    _descriptionController =
+        TextEditingController(text: widget.playlist.description);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descriptionController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      backgroundColor: const Color(0xFF111316),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFFF1124)),
+      ),
+      title: const Text('Editar playlist'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _nameController,
+            autofocus: true,
+            decoration: const InputDecoration(labelText: 'Nombre'),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _descriptionController,
+            maxLines: 2,
+            decoration: const InputDecoration(labelText: 'Descripción'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: const Text('Guardar'),
+        ),
+      ],
+    );
+  }
+
+  void _submit() {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) return;
+    Navigator.of(context).pop(
+      _PlaylistEditResult(name, _descriptionController.text.trim()),
+    );
+  }
+}
 
 class _PlaylistItem {
   const _PlaylistItem(
